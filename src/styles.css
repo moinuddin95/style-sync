@@ -1,0 +1,151 @@
+/* Styles for the Closet buttons */
+.closet-container {
+  margin: 15px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.closet-button:active {
+  transform: translateY(0);
+}
+
+.closet-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.closet-button svg,
+svg {
+  flex-shrink: 0;
+}
+
+/* Saving state */
+.closet-button.closet-saving {
+  background: linear-gradient(135deg, #888 0%, #666 100%);
+}
+
+.closet-spinner {
+  animation: closet-spin 1s linear infinite;
+}
+
+@keyframes closet-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#closet-save-btn {
+  height: 36px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #FCB0B3 0%, #B69778 100%);
+  color: white;
+  cursor: pointer;
+}
+/* Try-on split button group */
+#closet-tryon-group {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  padding: 0;
+  background: linear-gradient(135deg, #FCB0B3 0%, #B69778 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+#closet-tryon-btn {
+  padding: 10px 15px 10px 20px;
+  border-radius: 8px 0 0 8px;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+}
+
+/* Caret dropdown button that pairs with Try On */
+#closet-dropdown-btn {
+  border: none;
+  border-radius: 0 8px 8px 0;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, sans-serif;
+  background: transparent;
+  height: 36px;
+  cursor: pointer;
+  padding: 0 12px;
+}
+
+#closet-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0px;
+  margin-top: 6px;
+  width: fit-content;
+  height: min-content;
+  border: 1px solid rgb(229, 231, 235);
+  box-shadow: rgba(0, 0, 0, 0.12) 0px 8px 16px;
+  border-radius: 8px;
+  z-index: 2147483647;
+  display: none;
+  background: linear-gradient(135deg, #FCB0B3 0%, #B69778 100%);
+}
+
+/* Dropdown menu options */
+#closet-dropdown-menu button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 6px 15px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, sans-serif;
+  color: white;
+  font-size: 16px;
+}
+
+#closet-dropdown-btn:hover,
+#closet-tryon-btn:hover,
+#closet-dropdown-menu button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+#closet-save-btn:hover {
+  filter: brightness(1.1);
+}
+
+/* Saved state */
+.closet-button.closet-saved {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+}
+
+/* Error state */
+.closet-button.closet-error {
+  background: linear-gradient(135deg, #ef4444 0%, #c12121 100%);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .closet-button {
+    font-size: 13px;
+    padding: 8px 16px;
+  }
+}

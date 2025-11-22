@@ -1,0 +1,103 @@
+{
+  "amazon": {
+    "urlPattern": "/\\/dp\\/|\\/gp\\/product\\//",
+    "mouseOverTransition": true,
+    "selectors": {
+      "titleSelector": "#productTitle",
+      "insertTarget": "#titleSection, #title_feature_div",
+      "mainImage": "#landingImage, #imgBlkFront, .a-dynamic-image",
+      "priceSelector": ".a-price, .a-offscreen, #priceblock_ourprice, #priceblock_dealprice",
+      "thumbnailList": "ul.regularAltImageViewLayout, ul[class*=\"altImages\"]",
+      "thumbnailItem": "li.imageThumbnail",
+      "videoThumbnail": "li.videoThumbnail"
+    },
+    "injectTemplate": "<li class=\"a-spacing-small item imageThumbnail a-declarative\" style=\"z-index: 100;\" data-csa-c-type=\"uxElement\" data-csa-c-element-type=\"navigational\" data-csa-c-action=\"image-block-alt-image-hover\"><span class=\"a-list-item\"><span class=\"a-button a-button-thumbnail a-button-toggle\" id=\"btn-{{uniqueId}}\"><span class=\"a-button-inner\"><input role=\"radio\" aria-checked=\"false\" class=\"a-button-input\" type=\"submit\" aria-labelledby=\"announce-{{uniqueId}}\" aria-posinset=\"{{posInSet}}\" aria-setsize=\"{{setSize}}\"><span class=\"a-button-text\" aria-hidden=\"true\" id=\"announce-{{uniqueId}}\"><img src=\"{{imageUrl}}\" alt=\"Product image\"></span></span></span></span></li>"
+  },
+  "ebay": {
+    "urlPattern": "/\\/itm\\/|\\/p\\//",
+    "selectors": {
+      "titleSelector": "h1.x-item-title__mainTitle, .it-ttl",
+      "insertTarget": ".vim.x-item-title, .it-ttl-bdl",
+      "mainImage": "div.ux-image-carousel-item.image-treatment.image > img, img[id*=\"icImg\"]",
+      "priceSelector": ".x-price-primary .ux-textspans, #prcIsum",
+      "thumbnailList": "div.ux-image-carousel-container ul, .ux-image-filmstrip",
+      "thumbnailItem": "li.ux-image-carousel-item"
+    },
+    "injectTemplate": "<li class=\"ux-image-carousel-item\"><button class=\"ux-image-filmstrip-carousel-item\" type=\"button\" aria-label=\"Product image {{posInSet}}\"><div class=\"ux-image-filmstrip-carousel-item__image\"><img src=\"{{imageUrl}}\" alt=\"Product thumbnail\"></div></button></li>"
+  },
+  "hm": {
+    "urlPattern": "/\\/productpage\\./",
+    "selectors": {
+      "titleSelector": "main h1",
+      "insertTarget": "",
+      "mainImage": "ul[data-testid=\"grid-gallery\"] img",
+      "priceSelector": "span[translate=\"no\"]",
+      "thumbnailList": "ul[data-testid=\"grid-gallery\"]",
+      "thumbnailItem": "ul[data-testid=\"grid-gallery\"] > li"
+    },
+    "injectTemplate": ""
+  },
+  "oldnavy": {
+    "urlPattern": "/\\/browse\\/product\\.do/",
+    "mouseOverTransition": true,
+    "selectors": {
+      "titleSelector": "h1.pdp-product-title[data-testid='product-title']",
+      "priceSelector": "div.title-price > span",
+      "insertTarget": ".pdp-margin-bottom-components, .pdp-title-price-wrapper",
+      "mainImage": "img.pdp-photo-brick-image img, div[data-testid='pdp-photo-brick-image'] img, div.pdp_thumbnail-layout__main-media-slide.relative img",
+      "thumbnailList": "div.pdp-photo-brick-wrapper, div.pdp_thumbnail-layout__thumbnail-list",
+      "thumbnailItem": "div.pdp-photo-brick-image[data-testid='pdp-photo-brick-image'], div.pdp_thumbnail-layout__thumbnail.relative"
+    },
+    "injectTemplate": ""
+  },
+  "gap": {
+    "urlPattern": "/\\/browse\\/product\\.do/",
+    "selectors": {
+      "titleSelector": "#buy-box-wrapper-id > div.pdp-margin-bottom-components.hidden.sm\\:block > h1",
+      "insertTarget": "#buy-box-wrapper-id > div.pdp-margin-bottom-components.hidden.sm\\:block",
+      "mainImage": "#gallery-wrapper > div.pdp__image-gallery-wrapper.pdp__image-gallery-wrapper--sticky > div > div > img",
+      "priceSelector": "div.title-price > span",
+      "thumbnailList": "#gallery-wrapper > div.pdp__image-gallery-wrapper.pdp__image-gallery-wrapper--sticky > div",
+      "thumbnailItem": "div.pdp-photo-brick-image"
+    },
+    "injectTemplate": ""
+  },
+  "garage": {
+    "urlPattern": "/\\/p\\//",
+    "selectors": {
+      "titleSelector": "div#product-description-sticky-container > div:nth-child(2) > h1",
+      "insertTarget": "div#product-description-sticky-container > div:nth-child(2)",
+      "mainImage": "#react-Pdp img",
+      "priceSelector": "div#product-description-sticky-container > div:nth-child(2) > div",
+      "thumbnailList": "#react-Pdp > div > div",
+      "thumbnailItem": "#react-Pdp > div > div > div"
+    },
+    "injectTemplate": ""
+  },
+  "shein": {
+    "urlPattern": "/-p-\\d+\\.html/i",
+    "mouseOverTransition": true,
+    "selectors": {
+      "titleSelector": "h1[class*='product'], h1[class*='title'], h1[data-id='product_title'], .product-intro__head-name, [class*='goods-title']",
+      "insertTarget": "",
+      "mainImage": "div.swiper-item.cursor-zoom-in img.crop-image-container__img",
+      "priceSelector": ".product-intro__head-price, [class*='from__price-'], [class*='sale-price'], .from__sale-price, span[class*='price']:not([class*='origin'])",
+      "thumbnailList": "div.main-picture > div > ul",
+      "thumbnailItem": "div.main-picture > div > ul > li",
+      "videoThumbnail": ""
+    },
+    "injectTemplate": ""
+  },
+  "uniqlo": {
+    "urlPattern": "/\\/products\\//",
+    "selectors": {
+      "titleSelector": "main > div > div",
+      "insertTarget": "",
+      "mainImage": "aside > div:nth-child(1) img",
+      "priceSelector": "p.fr-ec-price-text",
+      "thumbnailList": "div.media-gallery--grid",
+      "thumbnailItem": "div.media-gallery--grid > div.media-enhancements.swiper-zoom-target"
+    },
+    "injectTemplate": ""
+  }
+}
