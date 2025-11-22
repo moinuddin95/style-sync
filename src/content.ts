@@ -766,11 +766,14 @@ let PATTERNS_JSON: Record<string, ProductPatternJSON> | null = null;
     const existingInjected = listEl.querySelectorAll(
       '[data-closet-injected="1"]'
     );
-    if (existingInjected.length > 0 && existingInjected[0].querySelector("img")?.getAttribute("src") === imageUrl) {
+    if (
+      existingInjected.length > 0 &&
+      existingInjected[0].querySelector("img")?.getAttribute("src") === imageUrl
+    ) {
       console.log("The Closet: Try-on image already injected.");
       return true;
     }
-    
+
     // Remove any existing injected try-on images to avoid duplicates
     for (const el of existingInjected) {
       el.remove();
@@ -842,6 +845,108 @@ let PATTERNS_JSON: Record<string, ProductPatternJSON> | null = null;
       }
       replaceImageToTryon(pattern, imageUrl);
     }
+
+    // Append to the thumbnail list
+    listEl.insertBefore(node, listEl.firstChild);
+    return true;
+  }
+  /**
+   * 1. Builds and injects a try-on image element into the product's thumbnail list using the site's injectTemplate.
+   * 2. The template placeholders like {{imageUrl}}, {{uniqueId}}, {{posInSet}}, {{setSize}}, {{timestamp}}, {{index}}
+   * will be replaced with appropriate values prior to insertion.
+   * 3. If mouseOverTransition is enabled in the pattern, hovering over the injected thumbnail will replace all the main product images with the try-on image.
+   * 4. The tryon image element is marked with `data-closet-injected="1"` to identify injected elements.
+   * @param videoUrl The public URL of the generated try-on image.
+   * @returns true if injection succeeded; false otherwise.
+   */
+  function injectTryonVideo(videoUrl: string): boolean {
+    const pattern = getSitePattern();
+    if (!pattern) {
+      return false;
+    }
+
+    let template =
+      pattern.injectTemplate === ""
+        ? extractPatternFromListItem(pattern.selectors.thumbnailItem)
+        : pattern.injectTemplate;
+    const listSelector = pattern.selectors.thumbnailList;
+    const listEl = document.querySelector(listSelector);
+
+    if (!template || !listSelector || !listEl) {
+      // No injection template or no list container selector set for this site
+      return false;
+    }
+
+    // replace img in template with video tag
+    const videoTag = `<video src="{{imageUrl}}" autoplay loop muted playsinline style="position: absolute; top: 50%; left: 50%; width: 100%; height: 100%; transform: translate(-50%, -50%); object-fit: cover;"></video>`;
+    const modifiedTemplate = template.replace(/<img[^>]*>/i, videoTag);
+
+    console.log("The Closet: Modified video template:", modifiedTemplate);
+
+    template = modifiedTemplate;
+
+    // Check if already injected
+    const existingInjected = listEl.querySelectorAll(
+      '[data-closet-injected-video="1"]'
+    );
+    if (
+      existingInjected.length > 0 &&
+      existingInjected[0].querySelector("video")?.getAttribute("src") ===
+        videoUrl
+    ) {
+      console.log("The Closet: Try-on image already injected.");
+      return true;
+    }
+
+    // Remove any existing injected try-on videos to avoid duplicates
+    for (const el of existingInjected) {
+      el.remove();
+    }
+
+    // Determine current count to compute posInSet/setSize and index
+    let existingCount = 0;
+    if (pattern.selectors.thumbnailItem) {
+      existingCount = listEl.querySelectorAll(
+        pattern.selectors.thumbnailItem
+      ).length;
+    } else if ((listEl as HTMLElement).children) {
+      existingCount = (listEl as HTMLElement).children.length;
+    }
+
+    const posInSet = existingCount + 1; // 1-based position after insertion
+    const setSize = posInSet; // total size after insertion equals new position as we're appending
+    const uniqueId = `closet_${Date.now()}_${Math.random()
+      .toString(36)
+      .slice(2, 8)}`;
+    const timestamp = String(Date.now());
+    const index = String(existingCount); // zero-based index for some templates
+
+    const values: Record<string, string> = {
+      imageUrl: videoUrl,
+      uniqueId,
+      posInSet: String(posInSet),
+      setSize: String(setSize),
+      timestamp,
+      index,
+    };
+
+    // Replace {{placeholders}} (with or without surrounding spaces) using simple string replaceAll
+    let html = template;
+    for (const [k, v] of Object.entries(values)) {
+      // common form without spaces
+      html = html.replaceAll(`{{${k}}}`, v);
+      // tolerate optional single spaces inside braces
+      html = html.replaceAll(`{{ ${k} }}`, v);
+    }
+
+    // Create element from HTML string
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = html.trim();
+    const node = wrapper.firstElementChild as HTMLElement | null;
+    if (!node) {
+      return false;
+    }
+    node.dataset.closetInjectedVideo = "1";
 
     // Append to the thumbnail list
     listEl.insertBefore(node, listEl.firstChild);
@@ -1115,6 +1220,25 @@ let PATTERNS_JSON: Record<string, ProductPatternJSON> | null = null;
           "The Closet: injectTryonImage failed or not supported for this site."
         );
       }
+      const videoResponse = await chrome.runtime.sendMessage({
+        action: "processTryonVideo",
+        signedUrl: response.signedUrl,
+      });
+      if (videoResponse.signedUrl) {
+        const videoInjected = injectTryonVideo(
+          videoResponse.signedUrl as string
+        );
+        if (!videoInjected) {
+          console.warn(
+            "The Closet: injectTryonVideo failed or not supported for this site."
+          );
+        }
+      }
+      updateTryonButtonForRetry();
+      console.log(
+        "The Closet: Try-on video processing response",
+        videoResponse
+      );
     } else if (response.limitExceeded) {
       showTopToast("Image unsupported. Please upload a new photo.");
       throw new Error("Try-on limit exceeded for the user.");
@@ -1279,21 +1403,6 @@ let PATTERNS_JSON: Record<string, ProductPatternJSON> | null = null;
         childList: true,
         subtree: true,
       });
-
-      const tryonImageObserver = new MutationObserver(async () => {
-        console.log("change detected");
-        pinMainImage();
-        await loadTryonImageIfExists();
-      });
-      const listEl = document.querySelector(
-        getSitePattern()?.selectors.thumbnailList!
-      )?.parentNode?.parentNode;
-      if (listEl) {
-        tryonImageObserver.observe(listEl, {
-          childList: true,
-          subtree: true,
-        });
-      }
     } else {
       console.log("The Closet: Not a product page");
     }

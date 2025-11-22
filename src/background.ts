@@ -146,6 +146,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       .catch((error) => sendResponse({ success: false, error: error.message }));
     return true; // Keep message channel open for async response
   }
+  if (request.action === "processTryonVideo") {
+    processTryonVideo(request.signedUrl)
+      .then((data) => sendResponse({ success: true, ...data }))
+      .catch((error) => sendResponse({ success: false, error: error.message }));
+    return true; // Keep message channel open for async response
+  }
   if (request.action === "getTryonImageIfExists") {
     getTryonImageIfExists(request.product)
       .then((data) => sendResponse(data))
@@ -327,6 +333,19 @@ async function processTryon(product: ProductInfo) {
     const userImageId = await chrome.storage.local.get(["userImageId"]);
     const { data, error } = await supabase.functions.invoke("tryon", {
       body: { clothing_id, user_image_id: userImageId.userImageId, referer_url: product.url },
+    });
+    if (error) {
+      throw new Error(`Edge function error: ${error.message}`);
+    }
+    return data;
+  } catch (error) {
+    throw new Error(`Try-on function invocation failed: ${error}`);
+  }
+}
+async function processTryonVideo(signedUrl: string) {
+  try {
+    const { data, error } = await supabase.functions.invoke("tryon-video", {
+      body: { signed_url: signedUrl },
     });
     if (error) {
       throw new Error(`Edge function error: ${error.message}`);
