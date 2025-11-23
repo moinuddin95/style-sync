@@ -735,15 +735,6 @@ let PATTERNS_JSON: Record<string, ProductPatternJSON> | null = null;
     };
     setTimeout(remove, 3500);
   }
-  /**
-   * 1. Builds and injects a try-on image element into the product's thumbnail list using the site's injectTemplate.
-   * 2. The template placeholders like {{imageUrl}}, {{uniqueId}}, {{posInSet}}, {{setSize}}, {{timestamp}}, {{index}}
-   * will be replaced with appropriate values prior to insertion.
-   * 3. If mouseOverTransition is enabled in the pattern, hovering over the injected thumbnail will replace all the main product images with the try-on image.
-   * 4. The tryon image element is marked with `data-closet-injected="1"` to identify injected elements.
-   * @param imageUrl The public URL of the generated try-on image.
-   * @returns true if injection succeeded; false otherwise.
-   */
   function injectTryonImage(imageUrl: string): boolean {
     const pattern = getSitePattern();
     if (!pattern) {
@@ -850,15 +841,6 @@ let PATTERNS_JSON: Record<string, ProductPatternJSON> | null = null;
     listEl.insertBefore(node, listEl.firstChild);
     return true;
   }
-  /**
-   * 1. Builds and injects a try-on image element into the product's thumbnail list using the site's injectTemplate.
-   * 2. The template placeholders like {{imageUrl}}, {{uniqueId}}, {{posInSet}}, {{setSize}}, {{timestamp}}, {{index}}
-   * will be replaced with appropriate values prior to insertion.
-   * 3. If mouseOverTransition is enabled in the pattern, hovering over the injected thumbnail will replace all the main product images with the try-on image.
-   * 4. The tryon image element is marked with `data-closet-injected="1"` to identify injected elements.
-   * @param videoUrl The public URL of the generated try-on image.
-   * @returns true if injection succeeded; false otherwise.
-   */
   function injectTryonVideo(videoUrl: string): boolean {
     const pattern = getSitePattern();
     if (!pattern) {
@@ -1377,6 +1359,60 @@ let PATTERNS_JSON: Record<string, ProductPatternJSON> | null = null;
           });
       }
     });
+
+    // send the products to website
+    if (
+      (globalThis.location.hostname.includes("style-sync-frontend") || globalThis.location.hostname.includes("fashionisbetter")) &&
+      globalThis.location.pathname === "/wardrobe"
+    ) {
+      console.log("The Closet: Wardrobe page detected, fetching products.");
+      const products = await chrome.runtime.sendMessage({
+        action: "getProducts",
+      });
+      window.addEventListener("message", async (event) => {
+        // Prevent infinite loop: only process original "tryon-combination" messages
+        // Ignore messages we ourselves post back ("tryon-combination-result") or unrelated traffic
+        if (event.source !== window) return; // only handle same-window messages
+        if (event.data?.type !== "tryon-combination") return;
+        console.log("The Closet: tryon payload", event.data?.payload);
+        try {
+          const response = await chrome.runtime.sendMessage({
+            action: "tryonCombination",
+            payload: event.data?.payload,
+          });
+          console.log("The Closet: Tryon combination response", response);
+
+          window.postMessage(
+            {
+              type: "tryon-combination-result",
+              success: response.success,
+              signedUrl: response.signedUrl,
+            },
+            "*"
+          );
+        } catch (e) {
+          console.error("The Closet: tryonCombination handler error", e);
+          window.postMessage(
+            {
+              type: "tryon-combination-result",
+              success: false,
+              error: (e as Error)?.message || String(e),
+            },
+            "*"
+          );
+        }
+      });
+      window.setTimeout(() => {
+        window.postMessage(
+          {
+            type: "STYLESYNC_SAVED_STYLES",
+            payload: products.products || [],
+          },
+          "*"
+        );
+        console.log("The Closet: Sent products to website:", products);
+      }, 1000);
+    }
 
     if (isProductPage()) {
       const tryOnBtnsInit = async () => {

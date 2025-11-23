@@ -152,6 +152,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       .catch((error) => sendResponse({ success: false, error: error.message }));
     return true; // Keep message channel open for async response
   }
+  if (request.action === "tryonCombination") {
+    tryonCombination(request.payload)
+      .then((data) => sendResponse({ success: true, ...data }))
+      .catch((error) => sendResponse({ success: false, error: error.message }));
+    return true; // Keep message channel open for async response
+  }
   if (request.action === "getTryonImageIfExists") {
     getTryonImageIfExists(request.product)
       .then((data) => sendResponse(data))
@@ -354,6 +360,18 @@ async function processTryonVideo(signedUrl: string) {
   } catch (error) {
     throw new Error(`Try-on function invocation failed: ${error}`);
   }
+}
+async function tryonCombination(payload: any) {
+  const { data, error } = await supabase.functions.invoke("tryon-combination", {
+    body: { ...payload },
+  });
+  console.log("tryonCombination request ", {
+    body: { ...payload },
+  } )
+  if (error) {
+    throw new Error(`Edge function error: ${error}`);
+  }
+  return data;
 }
 /**
  * Saves or fetches a try-on product for the user.
